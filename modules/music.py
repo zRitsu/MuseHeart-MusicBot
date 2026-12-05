@@ -1528,7 +1528,15 @@ class Music(commands.Cog):
 
                     for n in b.music.nodes.values():
                         active_providers = set(n.search_providers)
+
+                        # YouTube may be exposed through either youtube-source or LavaSrc yt-dlp.
+                        if {"ytsearch", "ytmsearch"}.intersection(active_providers):
+                            music_sources.add("youtube")
+
                         for source_name in n.info.get("sourceManagers", []):
+                            if source_name == "youtube":
+                                continue
+
                             prefix = self.providers_info.get(source_name)
                             if prefix and prefix in active_providers and source_name in MUSIC_SOURCE_BUTTONS:
                                 music_sources.add(source_name)
@@ -1556,7 +1564,7 @@ class Music(commands.Cog):
 
                 if view.selected:
                     inter = view.inter
-                    source = self.providers_info[view.selected]
+                    source = "youtube" if view.selected == "youtube" else self.providers_info[view.selected]
 
                 elif view.selected is False:
                     for c in view.children:
@@ -7190,6 +7198,11 @@ class Music(commands.Cog):
                             except:
                                 pass
                             break
+            elif source == "youtube":
+                # Keep one YouTube button while selecting whichever search prefix
+                # is active on the current node.
+                providers = [p for p in ("ytmsearch", "ytsearch") if p in n.search_providers]
+                providers.extend(p for p in n.search_providers if p not in providers)
             elif source:
                 providers = [s for s in n.search_providers if s != source]
                 providers.insert(0, source)
