@@ -243,6 +243,13 @@ def sync_node_providers(node):
     for source, spec in PROVIDER_SPECS.items():
         prefix = spec["prefix"]
         manager_available = any(manager in available_managers for manager in spec["managers"])
+
+        # Both youtube-source and LavaSrc yt-dlp report the manager name "youtube".
+        # ytsearch is supported by either implementation, so its configured prefix
+        # must not depend on a distinct "ytdlp" sourceManagers entry.
+        if source == "ytdlp" and "youtube" in available_managers:
+            manager_available = True
+
         allowed = not native_only or spec["native_only"]
 
         # YouTube search prefixes remain opt-in through SEARCH_PROVIDERS.
